@@ -1,5 +1,5 @@
-def average(study_hrs):
-    return sum(study_hrs)/ len(study_hrs)
+def average(num):
+    return sum(num)/ len(num)
 
 def feedback(avg):
     if avg >= 2:
@@ -11,17 +11,34 @@ def feedback(avg):
 
 name = input("Name: ")
 
-study_hrs = []
+sessions = []
+day = 0
+
 while True:
-        hrs = input("Hours of study or 'q' to quit: ")
-        if hrs == "q":
-            break
-        study_hrs.append(float(hrs))
-if len(study_hrs) == 0:
+    hrs = input("Hours studied (or 'q' to quit): ")
+    if hrs == "q":
+        break
+    topic = input("Topic: ")
+    day += 1
+    session = {"day" : day, "hours" : float(hrs), "topic" : topic}
+    sessions.append(session)
+
+if len(sessions) == 0:
     print("No data entered.")
+
 else:
-    avg = average(study_hrs)
-    print(f"{name}: total {sum(study_hrs)} hrs, average {avg:.1f}")
-    print(f"Best day: {max(study_hrs)}")
-    print(f"Top 2 days: {sorted(study_hrs, reverse=True)[0:2]}")
+    hours_list = []
+    for s in sessions:
+        hours_list.append(s["hours"])
+    best = sessions[0]
+    for s in sessions:
+        if s["hours"] > best["hours"]:
+            best = s
+    avg = average(hours_list)
+    print(f"{name}: total {sum(hours_list)} hrs, average {avg:.1f}")
+    print(f"Best session: day {best['day']}, {best['hours']} hrs, topic: {best['topic']}")
+    top2 = sorted(sessions, key=lambda s: s["hours"], reverse=True)[0:2]
+    print("Top 2 sessions:")
+    for s in top2:
+        print(f"  day {s['day']}: {s['topic']}, {s['hours']} hrs")
     print(feedback(avg))
