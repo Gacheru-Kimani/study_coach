@@ -1,3 +1,4 @@
+import json
 def average(num):
     return sum(num)/ len(num)
 
@@ -9,19 +10,32 @@ def feedback(avg):
     else:
         return "Let's build a habit."
 
-name = input("Name: ")
+try:
+    with open("sessions.json") as f:
+        sessions = json.load(f)
+except (FileNotFoundError, json.JSONDecodeError): 
+    sessions = []
 
-sessions = []
-day = 0
+day = len(sessions)
+name = input("Name: ")
 
 while True:
     hrs = input("Hours studied (or 'q' to quit): ")
     if hrs == "q":
         break
+    try:
+        hours = float(hrs)
+    except ValueError:
+        print("Please enter a number.")
+        continue
+    
     topic = input("Topic: ")
     day += 1
-    session = {"day" : day, "hours" : float(hrs), "topic" : topic}
+    session = {"day" : day, "hours" : hours, "topic" : topic}
     sessions.append(session)
+
+with open("sessions.json","w") as f:
+    json.dump(sessions, f, indent=2)
 
 if len(sessions) == 0:
     print("No data entered.")
