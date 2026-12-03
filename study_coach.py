@@ -1,4 +1,5 @@
 import json
+from storage import load_sessions, save_sessions 
 def average(num):
     return sum(num)/ len(num)
 
@@ -10,11 +11,16 @@ def feedback(avg):
     else:
         return "Let's build a habit."
 
-try:
-    with open("sessions.json") as f:
-        sessions = json.load(f)
-except (FileNotFoundError, json.JSONDecodeError): 
-    sessions = []
+def summarize(sessions):
+    hours_list = [s["hours"] for s in sessions]
+    best = max(sessions, key=lambda s: s["hours"])
+    return {
+        "total": sum(hours_list),
+        "average": average(hours_list),
+        "best": best,
+    }
+
+sessions = load_sessions()
 
 day = len(sessions)
 name = input("Name: ")
@@ -28,31 +34,27 @@ while True:
     except ValueError:
         print("Please enter a number.")
         continue
-    
+    if hours < 0:
+        print("Hours can't be negative.")
+        continue
     topic = input("Topic: ")
     day += 1
     session = {"day" : day, "hours" : hours, "topic" : topic}
     sessions.append(session)
 
-with open("sessions.json","w") as f:
-    json.dump(sessions, f, indent=2)
+save_sessions(sessions)
 
 if len(sessions) == 0:
     print("No data entered.")
 
 else:
     hours_list = []
-    for s in sessions:
-        hours_list.append(s["hours"])
-    best = sessions[0]
-    for s in sessions:
-        if s["hours"] > best["hours"]:
-            best = s
-    avg = average(hours_list)
-    print(f"{name}: total {sum(hours_list)} hrs, average {avg:.1f}")
-    print(f"Best session: day {best['day']}, {best['hours']} hrs, topic: {best['topic']}")
+    stats = summarize(sessions)
+    print(f"{name}: total {stats["total"]} hrs, average {stats["average"]}")
+    print(f"Best session: day {stats["best"]}")
     top2 = sorted(sessions, key=lambda s: s["hours"], reverse=True)[0:2]
     print("Top 2 sessions:")
     for s in top2:
         print(f"  day {s['day']}: {s['topic']}, {s['hours']} hrs")
-    print(feedback(avg))
+    print(feedback(stats["average"]))
+
