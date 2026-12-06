@@ -1,5 +1,6 @@
-import json
+from tips import get_tip 
 from storage import load_sessions, save_sessions 
+
 def average(num):
     return sum(num)/ len(num)
 
@@ -48,13 +49,13 @@ if len(sessions) == 0:
     print("No data entered.")
 
 else:
-    hours_list = []
     stats = summarize(sessions)
-    print(f"{name}: total {stats["total"]} hrs, average {stats["average"]}")
-    print(f"Best session: day {stats["best"]}")
+    best = stats["best"]
+    print(f"{name}: total {stats['total']} hrs, average {stats['average']:.1f}")
+    print(f"Best session: day {best['day']}, {best['hours']} hrs, topic: {best['topic']}")
     top2 = sorted(sessions, key=lambda s: s["hours"], reverse=True)[0:2]
     print("Top 2 sessions:")
     for s in top2:
         print(f"  day {s['day']}: {s['topic']}, {s['hours']} hrs")
     print(feedback(stats["average"]))
-
+    get_tip(best['topic'])
