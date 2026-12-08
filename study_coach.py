@@ -38,6 +38,9 @@ while True:
     if hours < 0:
         print("Hours can't be negative.")
         continue
+    if hours > 24:
+        print("A day only has 24 hours.")
+        continue
     topic = input("Topic: ")
     day += 1
     session = {"day" : day, "hours" : hours, "topic" : topic}
@@ -58,4 +61,6 @@ else:
     for s in top2:
         print(f"  day {s['day']}: {s['topic']}, {s['hours']} hrs")
     print(feedback(stats["average"]))
-    get_tip(best['topic'])
+    print(f"Tip: {get_tip(best['topic'])}")
+    
+
