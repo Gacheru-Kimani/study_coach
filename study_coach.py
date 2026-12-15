@@ -1,5 +1,6 @@
 from tips import get_tip 
 from storage import load_sessions, save_sessions 
+from charts import save_hours_chart 
 
 def average(num):
     return sum(num)/ len(num)
@@ -41,7 +42,10 @@ while True:
     if hours > 24:
         print("A day only has 24 hours.")
         continue
-    topic = input("Topic: ")
+    topic = input("Topic: ").strip().lower()
+    if not topic:
+        print("Topic cannot be empty.")
+        continue
     day += 1
     session = {"day" : day, "hours" : hours, "topic" : topic}
     sessions.append(session)
@@ -62,5 +66,6 @@ else:
         print(f"  day {s['day']}: {s['topic']}, {s['hours']} hrs")
     print(feedback(stats["average"]))
     print(f"Tip: {get_tip(best['topic'])}")
-    
+    save_hours_chart(sessions)
+    print("Chart saved to hours_by_topic.png")
 
